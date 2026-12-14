@@ -18,16 +18,28 @@ const env = {
   },
 };
 
+const seenTitles = new Set();
 for (const pathname of pagePaths) {
   const response = await worker.fetch(new Request(`${site}${pathname}`), env);
   assert.equal(response.status, 200, `${pathname}: fetchable public page`);
+  assert(response.headers.get("strict-transport-security")?.includes("max-age=31536000"), `${pathname}: HSTS enabled on HTTPS`);
   const html = await response.text();
+  const title = html.match(/<title>([^<]+)<\/title>/)?.[1]?.trim();
+  assert(title, `${pathname}: has non-empty title`);
+  assert(!seenTitles.has(title), `${pathname}: unique title (duplicate: ${title})`);
+  seenTitles.add(title);
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${pathname}: one primary heading`);
   assert(html.includes(`<link rel="canonical" href="${site}${pathname}"`), `${pathname}: self canonical`);
   assert(html.includes('name="robots" content="index,follow,max-image-preview:large"'), `${pathname}: indexable`);
   assert(!/noindex/i.test(html), `${pathname}: no conflicting noindex`);
   assert.equal((html.match(/googletagmanager\.com\/gtag\/js\?id=G-5BB4S1LBWK/g) || []).length, 1, `${pathname}: analytics injected once`);
-  if (pathname !== "/") {
+  if (pathname === "/") {
+    const homeSchemaText = html.match(/<script id="home-page-schema" type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+    assert(homeSchemaText, "Homepage has structured JSON-LD metadata");
+    const homeSchema = JSON.parse(homeSchemaText);
+    assert(homeSchema["@graph"].some((node) => node["@type"] === "WebApplication"), "Homepage declares WebApplication schema");
+    assert(homeSchema["@graph"].some((node) => node["@type"] === "FAQPage"), "Homepage declares FAQPage schema");
+  } else {
     const schemaText = html.match(/<script id="public-page-schema" type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
     assert(schemaText, `${pathname}: structured page metadata`);
     const schema = JSON.parse(schemaText);
@@ -46,16 +58,24 @@ for (const pathname of pagePaths) {
       for (const method of ["GET", "HEAD"]) {
         const before = assetsRequested;
         const response = await worker.fetch(new Request(`${scheme}://tradeview.de5.net${alias}?ref=guide`, { method }), env);
-        assert.equal(response.status, 308, `${method} ${scheme} ${alias}: permanent redirect`);
+        assert.equal(response.status, 301, `${method} ${scheme} ${alias}: permanent 301 redirect`);
         assert.equal(response.headers.get("location"), `${site}${pathname}?ref=guide`, `${alias}: one hop and query retained`);
         assert.equal(assetsRequested, before, `${alias}: redirect does not recurse through assets`);
       }
     }
   }
   const response = await worker.fetch(new Request(`http://tradeview.de5.net${pathname}`), env);
-  assert.equal(response.status, 308);
+  assert.equal(response.status, 301, `${pathname}: HTTP redirects with 301 to HTTPS`);
   assert.equal(response.headers.get("location"), `${site}${pathname}`);
 }
+const forwardedHttp = await worker.fetch(new Request(`${site}/`, { headers: { "x-forwarded-proto": "http" } }), env);
+assert.equal(forwardedHttp.status, 301, "x-forwarded-proto http redirects with 301 to HTTPS");
+assert.equal(forwardedHttp.headers.get("location"), `${site}/`);
+const cfVisitorHttp = await worker.fetch(new Request(`${site}/methodology`, { headers: { "cf-visitor": '{"scheme":"http"}' } }), env);
+assert.equal(cfVisitorHttp.status, 301, "cf-visitor http redirects with 301 to HTTPS");
+assert.equal(cfVisitorHttp.headers.get("location"), `${site}/methodology`);
+const localHttp = await worker.fetch(new Request("http://127.0.0.1:8787/"), env);
+assert.equal(localHttp.status, 200, "Local dev HTTP stays reachable without redirect");
 assert.equal((await worker.fetch(new Request(`${site}/missing-public-page`), env)).status, 404, "Unknown URLs stay 404");
 assert.equal((await worker.fetch(new Request(`${site}/api/missing.html`), env)).status, 404, "API paths are not normalized as content pages");
 const notificationStatus = await worker.fetch(new Request(`${site}/api/notifications/status`), env);
@@ -82,8 +102,10 @@ assert.deepEqual(sitemapUrls, pagePaths.map((pathname) => `${site}${pathname}`))
 assert(!sitemap.includes("optionscan"), "OptionScan is not submitted for indexing");
 assert.equal((sitemap.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g) || []).length, pagePaths.length);
 const robots = await readFile(new URL("../static/robots.txt", import.meta.url), "utf8");
-assert(robots.includes(`Sitemap: ${site}/sitemap.xml`) && robots.includes("Allow: /") && robots.includes("Disallow: /api/"));
+assert(!robots.includes("`r`n"), "robots.txt has valid newlines without escaped PowerShell tokens");
+assert(robots.includes(`Sitemap: ${site}/sitemap.xml`) && robots.includes("Allow: /") && robots.includes("Disallow: /api/") && robots.includes("Disallow: /zh/"));
 assert(homepage.includes("pair trading") && homepage.includes("relative strength") && homepage.includes("market comparison"), "Homepage exposes English product-intent terms");
+for (const ticker of ["QQQ", "SCHD", "VTV", "CGDV"]) assert(homepage.includes(ticker), `Homepage exposes target ETF ticker ${ticker}`);
 const pairTradingPage = await readFile(new URL("../static/pair-trading.html", import.meta.url), "utf8");
 const casesPage = await readFile(new URL("../static/research-cases.html", import.meta.url), "utf8");
 const appJs = await readFile(new URL("../static/app.js", import.meta.url), "utf8");

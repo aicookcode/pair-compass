@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /api/`r`nDisallow: /zh/
+Disallow: /api/
+Disallow: /zh/
 
 Sitemap: https://tradeview.de5.net/sitemap.xml
 

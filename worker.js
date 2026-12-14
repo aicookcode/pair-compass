@@ -1265,27 +1265,56 @@ async function addGoogleAnalytics(response, isHtml = false) {
   return new Response(instrumented, { status: response.status, statusText: response.statusText, headers });
 }
 
+function isLocalHost(hostname) {
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1" || hostname === "[::1]";
+}
+
+function isInsecureHttpRequest(request, url) {
+  if (isLocalHost(url.hostname)) return false;
+  if (url.protocol === "http:") return true;
+  const forwardedProto = (request.headers.get("x-forwarded-proto") || "").split(",")[0].trim().toLowerCase();
+  if (forwardedProto === "http") return true;
+  const cfVisitor = request.headers.get("cf-visitor") || "";
+  if (cfVisitor.includes('"scheme":"http"')) return true;
+  return false;
+}
+
+function withTransportHeaders(response, url) {
+  if (isLocalHost(url.hostname) || url.protocol !== "https:") return response;
+  const headers = new Headers(response.headers);
+  headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 export default {
   async fetch(request, env) {
     try {
       const url = new URL(request.url);
+      const isHttp = isInsecureHttpRequest(request, url);
       const canonicalPath = ["GET", "HEAD"].includes(request.method) ? canonicalPublicPath(url.pathname) : null;
-      if (url.protocol === "http:" || (canonicalPath !== null && canonicalPath !== url.pathname)) {
+      if (isHttp || (canonicalPath !== null && canonicalPath !== url.pathname)) {
         url.protocol = "https:";
         if (canonicalPath !== null) url.pathname = canonicalPath;
-        return Response.redirect(url.toString(), 308);
+        const redirectStatus = ["GET", "HEAD"].includes(request.method) ? 301 : 308;
+        return new Response(null, {
+          status: redirectStatus,
+          headers: {
+            "Location": url.toString(),
+            "Cache-Control": "public, max-age=3600",
+          },
+        });
       }
-      if (url.pathname.startsWith("/api/")) return await api(request, env);
+      if (url.pathname.startsWith("/api/")) return withTransportHeaders(await api(request, env), url);
       if (request.method === "GET" && PUBLIC_PAGE_PATHS.has(url.pathname)) {
         // Ask the Assets binding for the public path itself. With
         // run_worker_first enabled, fetching the internal .html filename can
         // produce a redirect back to the pretty path and loop forever.
         const assetUrl = new URL(url.pathname, request.url);
         assetUrl.search = url.search;
-        return addGoogleAnalytics(await env.ASSETS.fetch(new Request(assetUrl, request)), true);
+        return withTransportHeaders(await addGoogleAnalytics(await env.ASSETS.fetch(new Request(assetUrl, request)), true), url);
       }
       const isHtmlPath = request.method === "GET" && (url.pathname === "/" || url.pathname.endsWith(".html"));
-      return addGoogleAnalytics(await env.ASSETS.fetch(request), isHtmlPath);
+      return withTransportHeaders(await addGoogleAnalytics(await env.ASSETS.fetch(request), isHtmlPath), url);
     } catch (error) {
       if (error instanceof MarketDataError) {
         const clientErrorCodes = new Set(["invalid_parameter", "invalid_email", "invalid_verification_code", "verification_invalid", "verification_expired", "verification_attempts_exceeded", "verification_code_mismatch"]);
