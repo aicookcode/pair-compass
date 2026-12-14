@@ -1,0 +1,34 @@
+name = "pair-atlas"
+main = "worker.js"
+compatibility_date = "2026-09-14"
+account_id = "7a1734b34d6e9e3c0c2163f6f6dde38b"
+
+# The production site uses the root custom hostname below. Cloudflare manages
+# the DNS and certificate for this Worker custom domain.
+routes = [
+  { pattern = "tradeview.de5.net", custom_domain = true }
+]
+
+# Cloudflare serves the dashboard files from this directory and injects the
+# binding into the Worker as env.ASSETS.
+[assets]
+directory = "./static"
+binding = "ASSETS"
+# Let the Worker instrument HTML responses with the shared analytics tag
+# before falling back to the static asset.
+run_worker_first = true
+
+[vars]
+MARKET_DATA_PROVIDERS = "yahoo_chart,nasdaq_historical"
+EMAIL_BINDING_CAPACITY = "500"
+CAPACITY_ALERT_EMAIL = "hello@tradeview.de5.net"
+EMAIL_VERIFICATION_BIND_24H_LIMIT = "40"
+EMAIL_VERIFICATION_TOTAL_24H_LIMIT = "60"
+
+[triggers]
+crons = ["0 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pair-atlas"
+database_id = "64802392-4989-48dc-aab4-3bbee9bb2e31"

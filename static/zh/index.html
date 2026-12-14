@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="author" content="Pair Compass 研究项目" />
+    <meta name="description" content="Pair Compass is a pair trading, relative strength and market comparison research dashboard. 用真实日线行情比较 ETF 与 QQQ，核对方向投票、回撤防守和历史回测。" />
+    <meta name="robots" content="noindex,follow" />
+    <meta name="theme-color" content="#102523" />
+    <link rel="canonical" href="https://tradeview.de5.net/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Pair Trading &amp; Relative Strength Market Comparison | Pair Compass" />
+    <meta property="og:description" content="用真实行情观察防御 ETF 与 QQQ 的相对表现，查看状态切换、风险过滤和历史回测。" />
+    <meta property="og:url" content="https://tradeview.de5.net/" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"WebApplication","name":"Pair Compass","alternateName":"Pair Trading & Relative Strength Market Comparison","url":"https://tradeview.de5.net/","description":"A pair trading, relative strength and market comparison research dashboard using public daily market data.","applicationCategory":"FinanceApplication","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"Pair Compass 研究项目","url":"https://tradeview.de5.net/","email":"hello@tradeview.de5.net","contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"hello@tradeview.de5.net","availableLanguage":["zh-CN","en"]}}}
+    </script>
+    <title>Pair Trading &amp; Relative Strength Market Comparison | Pair Compass</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/research.css" />
+    <link rel="stylesheet" href="/site-i18n.css" /><script src="/site-i18n.js" defer></script><script src="/performance.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#mainContent">跳到主要内容</a>
+    <div class="app-shell">
+      <main id="mainContent" class="main-content">
+        <header class="topbar">
+          <div class="brand-block">
+            <a class="brand-mark" href="/" aria-label="Pair Compass 首页"><span class="brand-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="7.4"></circle><path d="M12 2.8v4M12 17.2v4M2.8 12h4M17.2 12h4M7 7l2.1 2.1M14.9 14.9 17 17M17 7l-2.1 2.1M9.1 14.9 7 17"></path><path class="brand-needle" d="m12 8.2 2.8 5.6-5.6-2.8z"></path></svg></span><span>PAIR COMPASS</span></a>
+            <div class="eyebrow">成长与防御 · 相对强弱研究</div>
+            <h1>相对强弱研究仪表盘</h1>
+            <p class="topbar-subtitle">把公开行情、明确规则和历史回测放在同一张研究桌上。</p>
+          </div>
+          <div class="topbar-actions">
+            <div class="data-status"><span class="status-dot"></span><span id="dataStatus">正在读取收盘数据</span></div>
+            <nav class="site-nav" aria-label="站点导航">
+              <a href="/" aria-current="page">首页</a><a href="/pair-trading">Pair trading</a><a href="/research-cases">研究案例</a><a href="/about">关于</a><a href="/methodology">方法说明</a><a href="/data-sources">数据来源</a><a href="/risk-disclosure">风险披露</a><a href="/privacy">隐私</a><a href="/terms">条款</a><a href="/contact">联系</a>
+            <a id="languageSwitch" class="language-switch" href="/">English</a></nav>
+            <button id="helpButton" class="text-button" type="button" title="查看使用说明"><span class="button-icon" aria-hidden="true">?</span>使用说明</button>
+            <button id="notifyButton" class="text-button notify-button" type="button" title="开启新信号提醒"><span class="button-icon" aria-hidden="true">⌁</span>开启提醒</button>
+            <button id="refreshButton" class="icon-button" aria-label="刷新数据" title="刷新数据"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.8-4L3 10"></path><path d="M3 5v5h5M4 13a8 8 0 0 0 14.8 4L21 14"></path><path d="M21 19v-5h-5"></path></svg></button>
+          </div>
+        </header>
+
+        <section class="control-strip" aria-label="指标参数">
+          <div class="control-group">
+            <label for="lookbackSelect">比较周期</label>
+            <select id="lookbackSelect" aria-describedby="lookbackHelp"><option value="30">30 个交易日</option><option value="35">35 个交易日</option></select>
+            <span id="lookbackHelp" class="control-hint">与多少个交易日前比较，不按自然日计算。</span>
+          </div>
+          <div class="control-group">
+            <label for="thresholdSelect">方向投票门槛</label>
+            <select id="thresholdSelect" aria-describedby="thresholdHelp"><option value="0.015">±1.5%</option><option value="0.02">±2%</option><option value="0.025">±2.5%</option><option value="0.03">±3%</option><option value="0.005">±0.5%</option></select>
+            <span id="thresholdHelp" class="control-hint">比值变化未达门槛，记为中性票。</span>
+          </div>
+          <div class="control-group">
+            <label for="confirmSelect">连续确认天数</label>
+            <select id="confirmSelect" aria-describedby="confirmHelp"><option value="2">连续 2 日</option><option value="3">连续 3 日</option><option value="4">连续 4 日</option><option value="5">连续 5 日</option><option value="1">连续 1 日</option></select>
+            <span id="confirmHelp" class="control-hint">同方向三票须连续出现几个收盘日。</span>
+          </div>
+          <div class="model-note"><span class="info-badge">i</span><span>默认：30 日比较 / ±1.5% 投票门槛 / 2 日确认<br><small>顶部修改只影响当前页面；邮箱提醒固定使用默认值</small></span></div>
+        </section>
+
+        <section class="voting-guide" aria-labelledby="votingGuideTitle">
+          <div class="voting-guide-heading"><strong id="votingGuideTitle">方向票怎么算？</strong><span id="votingWindow">比较防御 ETF / QQQ 比值在 30 个交易日内的变化。</span></div>
+          <div class="voting-bands" aria-label="方向投票规则">
+            <span class="voting-band growth" id="growthVoteRule">≤ −1.5%：成长票</span>
+            <span class="voting-band neutral" id="neutralVoteRule">−1.5% &lt; 变化 &lt; +1.5%：中性票</span>
+            <span class="voting-band defensive" id="defensiveVoteRule">≥ +1.5%：防御票</span>
+          </div>
+          <details class="voting-details"><summary>门槛有什么用？为什么有中性票？</summary>
+            <p>“方向投票门槛”是记一张成长票或防御票所需达到的比值变化幅度。较小的变化保留为中性，减少轻微波动引起的方向判断。中性也属于有效结果，所以成长票与防御票相加可能少于 3 票。</p>
+            <p>比较的是所选比较周期内的“ETF / QQQ 比值变化”，不是 ETF 单日涨跌，也不是止损幅度。三组配对分别投票后，还需同方向三票连续达到所选连续确认天数，才能确认新的相对状态。</p>
+            <p>降低门槛，更容易记为方向票；提高门槛，更多变化保留为中性，也可能延后状态确认。可以用研究验证台的参数对照观察差异。</p>
+            <p id="votingRealExample">最新真实案例可在“最新配对结果”和研究验证台中核对。</p>
+            <a class="inline-link" href="/methodology#voting-threshold">查看完整定义与计算方法 →</a>
+          </details>
+        </section>
+
+        <section class="research-intro" aria-label="研究定位">
+          <div class="intro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 17 17 5M8 5h9v9"></path><path d="M4 20h16"></path></svg></div>
+          <div>
+            <strong>先理解相对表现，再看已确认状态</strong>
+            <p>每组“配对”比较一个防御 ETF（可在交易所买卖的基金）与 QQQ 的价格。相对走强表示表现更好，两者仍可能一起下跌。本工具用完整收盘数据计算研究状态。</p>
+          </div>
+          <a class="inline-link" href="/about">了解 Pair Compass <span aria-hidden="true">→</span></a>
+        </section>
+
+        <section class="research-guides" aria-labelledby="researchGuidesTitle">
+          <div class="research-guides-heading"><h2 id="researchGuidesTitle">读懂这套研究</h2><p>先了解规则、数据处理方式和使用边界，再复核仪表盘中的结果。</p></div>
+          <div class="research-guide-grid">
+            <a class="research-guide-card" href="/pair-trading"><span class="panel-kicker">公开 SEO 介绍</span><h3>Pair trading 与相对强弱 <span aria-hidden="true">→</span></h3><p>了解 market comparison、核心指标、适用场景和一个可复算的入门示例。</p></a>
+            <a class="research-guide-card" href="/research-cases"><span class="panel-kicker">可复算示例</span><h3>研究案例 <span aria-hidden="true">→</span></h3><p>从四个价格复核方向票、连续确认和 QQQ 回撤防守。</p></a>
+            <a class="research-guide-card" href="/methodology"><span class="panel-kicker">计算方法</span><h3>方法说明 <span aria-hidden="true">→</span></h3><p>相对变化如何计算，状态怎样确认，回测从何时应用。</p></a>
+            <a class="research-guide-card" href="/data-sources"><span class="panel-kicker">数据与来源</span><h3>数据来源 <span aria-hidden="true">→</span></h3><p>行情来自哪里，复权与普通收盘价有什么区别，异常如何处理。</p></a>
+            <a class="research-guide-card" href="/risk-disclosure"><span class="panel-kicker">使用边界</span><h3>研究边界 <span aria-hidden="true">→</span></h3><p>历史回测的限制，以及使用信号前需要考虑的数据与执行风险。</p></a>
+          </div>
+        </section>
+
+        <section class="notify-panel email-alert-panel" aria-label="邮箱信号提醒">
+          <div class="notify-intro">
+            <div class="email-alert-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg></div>
+            <div class="notify-copy">
+              <div class="panel-kicker">状态变化 · 邮箱提醒</div>
+              <div class="notify-title-row"><strong>状态或绝对防守事件时发送邮件</strong><span id="emailStateBadge" class="email-state-badge neutral">尚未验证</span></div>
+              <p>绑定或解绑完成后都会立即发送确认邮件。为保护发信额度，验证码有发送间隔和过去 24 小时的请求上限。</p>
+            </div>
+          </div>
+          <form id="emailForm" class="email-form">
+            <p id="emailCapacityNotice" class="email-capacity-notice" role="status" aria-live="polite">邮箱绑定与解绑均需验证码验证；请留意下方操作结果。</p>
+            <div class="email-entry-row">
+              <label class="sr-only" for="alertEmail">邮箱地址</label>
+              <input id="alertEmail" type="email" autocomplete="email" placeholder="输入你的邮箱地址" required />
+              <button id="bindEmailButton" class="email-action-primary" type="button">绑定邮箱</button>
+              <button id="unbindEmailButton" class="email-action-secondary" type="button">解绑邮箱</button>
+            </div>
+            <div id="emailVerificationPanel" class="email-verification-panel" hidden>
+              <div class="verification-copy">
+                <strong id="emailVerificationTitle">输入验证码</strong>
+                <span id="emailVerificationHint">验证码已发送到你的邮箱。</span>
+                <span id="emailVerificationCountdown" class="verification-countdown">有效期 10:00</span>
+              </div>
+              <div class="verification-action-row">
+                <label class="sr-only" for="emailVerificationCode">邮箱验证码</label>
+                <input id="emailVerificationCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位数字" />
+                <button id="verifyEmailButton" class="email-action-primary" type="button">验证并完成</button>
+                <button id="resendEmailCodeButton" class="email-action-secondary" type="button">重新发送</button>
+              </div>
+            </div>
+            <p id="emailStatus" class="email-status info" role="status" aria-live="polite">输入邮箱后选择绑定或解绑，页面会在这里显示每一步结果。邮箱提醒固定使用 30 日 / 1.5% / 2 日确认；顶部参数修改只影响当前页面。</p>
+          </form>
+        </section>
+
+        <div id="researchSurface" class="research-surface" data-state="loading" aria-busy="true">
+          <section id="dataAlert" class="data-alert research-feedback" role="status" aria-live="polite">
+            <div class="data-alert-icon" aria-hidden="true">i</div>
+            <div><strong id="dataAlertTitle">正在读取收盘数据</strong><p id="dataAlertMessage">正在核对数据来源、日期和完整性，请稍候。</p><button id="retryDataButton" class="alert-retry" type="button" hidden>重新获取</button></div>
+          </section>
+          <div id="researchContent" inert>
+        <section id="overviewSection" class="hero-grid" data-research-content data-nav-section="overview">
+          <div class="status-panel" id="statusPanel">
+            <div class="panel-kicker">已确认的相对状态</div>
+            <div class="status-row"><span id="stateLabel" class="state-pill transition">读取中</span><span id="asOfDate" class="as-of">截至 —</span></div>
+            <div class="status-title" id="statusTitle">相对强弱状态读取中</div>
+            <p id="statusDescription">等待读取完整行情与状态确认结果。</p>
+            <div id="absoluteGuardCard" class="absolute-guard-card" aria-live="polite">
+              <div class="absolute-guard-heading"><span class="panel-kicker">QQQ 回撤防守</span><span id="absoluteGuardLabel" class="guard-pill pending">读取中</span></div>
+              <strong id="absoluteGuardTitle">等待读取绝对防守状态</strong>
+              <span id="absoluteGuardDetail">QQQ 比近 15 个交易日最高收盘价低超过 8% 时，模型从下一交易日起把 QQQ 持仓比例设为 0%；恢复需连续 3 个收盘日满足条件。</span>
+            </div>
+            <div class="status-footer"><span>QQQ 数据价格</span><strong id="qqqPrice">—</strong><span class="divider"></span><span>页面参数</span><strong id="modelState">—</strong></div>
+          </div>
+          <div class="metric-grid">
+            <div class="metric-panel"><span class="panel-kicker">方向倾向分数</span><strong id="consensusValue">—</strong><span id="consensusHint">正值偏成长，负值偏防御，不是涨跌概率。</span></div>
+            <div class="metric-panel"><span class="panel-kicker">方向投票</span><strong id="votesValue">—</strong><span id="votesHint">—</span></div>
+            <div class="metric-panel"><span class="panel-kicker">可用配对</span><strong id="assetsValue">—</strong><span id="assetsHint">三个防御 ETF 分别与 QQQ 比较，共三组。</span></div>
+            <div class="metric-panel"><span class="panel-kicker">可用行情历史</span><strong id="rangeValue">—</strong><span id="rangeHint">回测使用的起止日期见下方模拟区间。</span></div>
+          </div>
+        </section>
+
+        <section class="content-grid" data-research-content>
+          <div id="pairsSection" class="panel chart-panel" data-nav-section="pairs">
+            <div class="panel-heading"><div><div class="panel-kicker">配对走势 · 防御 ETF ÷ QQQ</div><h2>防御 ETF 与 QQQ 的相对表现</h2><p class="panel-subtitle" id="pairChartDescription">每条线表示一组 ETF / QQQ 比值，并把图表首日统一设为 100。上行表示防御 ETF 相对 QQQ 走强，未必是自身上涨。图中的 100 是比较起点；移动鼠标或触摸图表可查看当天数值和价格比值。</p></div></div>
+            <div class="chart-view-switch" role="group" aria-label="配对图表视图"><button type="button" class="chart-view-button active" data-pair-view="ratio" aria-pressed="true">配对比值</button><button type="button" class="chart-view-button" data-pair-view="window" aria-pressed="false">周期内变化</button><button type="button" class="chart-view-button" data-pair-view="absolute" aria-pressed="false">各资产走势</button></div>
+            <div class="chart-wrap"><svg id="pairChart" role="img" aria-label="防御资产相对 QQQ 表现图"></svg></div>
+            <div class="legend" id="pairLegend"></div>
+          </div>
+          <div class="panel assets-panel">
+            <div class="panel-heading"><div><div class="panel-kicker">最新数据 · 三组配对</div><h2>最新配对结果</h2><p class="panel-subtitle">价格比值 = ETF 价格 ÷ QQQ 价格。应比较同一配对随时间的变化；比值大不代表比另一组更强。</p></div><span class="chart-caption" id="windowCaption">近 30 日比值变化</span></div>
+            <div id="assetRows" class="asset-rows"></div>
+            <div class="asset-footnote"><span class="line-swatch growth-swatch"></span>下降达门槛 / 成长票 <span class="line-swatch defensive-swatch"></span>上升达门槛 / 防御票 <span class="line-swatch neutral-swatch"></span>幅度不足 / 中性票<br>比较周期变化 = 今日比值 ÷ N 个交易日前比值 − 1；最终状态还需同方向三票连续确认。</div>
+          </div>
+        </section>
+
+        <section class="lower-grid" data-research-content>
+          <div id="signalsSection" class="panel signal-panel" data-nav-section="signals">
+            <div class="panel-heading"><div><div class="panel-kicker">已确认状态 · 变化记录</div><h2>相对状态变化历史</h2><p class="panel-subtitle">按当前页面参数重新计算的历史结果。成长、防御需要三票同向连续确认；过渡表示尚在等待确认。中性或分歧期间可能沿用上次状态。QQQ 自身的回撤防守单独记录在下方。</p></div><span class="chart-caption">三组配对 · 三票确认 · 可滚动</span></div>
+            <div class="timeline" id="timeline"></div>
+            <div class="absolute-events-heading"><strong>绝对防守事件</strong><span>收盘确认 · 下一交易日执行</span></div>
+            <div class="absolute-events" id="absoluteEvents"></div>
+          </div>
+          <div id="backtestSection" class="panel backtest-panel" data-nav-section="backtest">
+            <div class="panel-heading"><div><div class="panel-kicker">历史模拟 · 相对状态与回撤防守</div><h2>历史模拟：相对状态与 QQQ 回撤防守</h2><p class="panel-subtitle">使用三个 ETF 均有数据的共同历史。成长占优、过渡观察、防御占优分别按 100%、50%、0% 的 QQQ 持仓比例模拟，其余为现金。绝对防守生效时比例设为 0%；解除需连续 3 个收盘日满足恢复条件。</p></div><span class="chart-caption">模拟起点 100</span></div>
+            <div class="backtest-explain"><strong>怎么读：</strong>三条线表示同一笔起始为 100 的模拟资金：绿色按相对状态并加上 QQQ 回撤防守，橙色只按相对状态，灰色持续持有 QQQ。升至 120 代表累计增长 20%。上一收盘日确认的持仓比例用于下一段收盘到收盘的收益；未计手续费、滑点和税费，也不代表真实开盘成交。</div>
+            <div class="backtest-window" id="backtestWindow">回测区间：读取中…</div>
+            <div class="backtest-summary" id="backtestSummary"></div>
+            <div class="backtest-detail" id="backtestDetail">回撤详情：读取中…</div>
+            <details class="metric-explainer"><summary>回测指标怎么读？</summary><dl>
+              <dt>累计收益</dt><dd>整个模拟区间内，资金相对起点增长或减少的比例。</dd>
+              <dt>年化收益</dt><dd>把整个区间的增长换算为按年复利计算的速度，不表示每一年都获得这一收益。</dd>
+              <dt>最大回撤</dt><dd>模拟资金从此前高点跌到后续低点的最大比例。它发生在所示历史区间内，不是未来损失的上限。</dd>
+              <dt>夏普比率</dt><dd>比较收益与日收益波动的关系。本工具将无风险收益率设为 0；在相同计算方式下，通常越高表示每单位波动对应的收益越多。</dd>
+              <dt>平均 QQQ 持仓比例</dt><dd>把每天投入 QQQ 的资金比例求平均。50% 表示平均一半模拟资金投入 QQQ，其余为现金。</dd>
+            </dl></details>
+            <div class="backtest-chart-heading"><strong>模拟资金走势</strong><span>同一起点 100，越高代表累计收益越高</span></div>
+            <div class="backtest-legend" id="backtestLegend"></div>
+            <div class="mini-chart-wrap"><svg id="miniChart" role="img" aria-label="策略与基准模拟资金走势"></svg></div>
+            <p class="backtest-note">这是研究回测，不是收益承诺。策略只用于检验状态信号与 QQQ 的历史差异，没有连接券商，也不会自动交易。</p>
+          </div>
+        </section>
+
+        <section id="researchLab" class="panel research-lab" aria-labelledby="researchLabTitle">
+          <div class="panel-heading"><div><div class="panel-kicker">核对计算 · 比较参数 · 查看记录</div><h2 id="researchLabTitle">研究验证台</h2><p class="panel-subtitle">用原始价格重新计算，比较不同设置的判断，再核对每日保存的结果。</p></div><a id="researchExport" class="inline-link" href="/api/research/export" download="pair-compass-research.json">下载原始价格与规则（JSON）↓</a></div>
+          <div class="research-tabs" role="tablist" aria-label="研究验证视图">
+            <button id="tabVerification" type="button" role="tab" aria-selected="true" aria-controls="verificationPane" data-research-tab="verification">计算复核</button>
+            <button id="tabSensitivity" type="button" role="tab" aria-selected="false" aria-controls="sensitivityPane" tabindex="-1" data-research-tab="sensitivity">参数对照</button>
+            <button id="tabForward" type="button" role="tab" aria-selected="false" aria-controls="forwardPane" tabindex="-1" data-research-tab="forward">每日实录</button>
+          </div>
+          <div class="research-lab-body">
+            <div id="verificationPane" role="tabpanel" aria-labelledby="tabVerification">
+              <p class="research-note" id="verificationContext">等待读取真实价格与交易日。</p>
+              <div id="verificationTable" class="research-table-wrap"></div>
+              <p class="research-formula">① 今日比值 = ETF 今日价格 ÷ QQQ 今日价格<br>② 周期内变化 = 今日比值 ÷ 比较起始日比值 − 1<br>③ 达到正、负投票门槛分别记防御票、成长票；幅度不足记中性，再检查三票同向与连续确认日。</p>
+              <div class="research-actions"><button id="recalculateButton" class="research-button" type="button">按原始价格复算</button><span id="recalculationResult" role="status" aria-live="polite">复算会显示逐个配对的计算与误差。</span></div>
+              <details class="confirmation-proof"><summary>查看最近收盘日的确认依据</summary><div id="confirmationProof"></div></details>
+              <div class="research-feedback-actions"><span>完成核对后：</span><button type="button" data-reproduce-feedback="reproduced">我已独立复现</button><button type="button" data-reproduce-feedback="question">结果仍有疑问</button><span id="reproduceFeedbackStatus" role="status"></span></div>
+            </div>
+            <div id="sensitivityPane" role="tabpanel" aria-labelledby="tabSensitivity" hidden>
+              <p class="research-note">每次只调整一个设置，比较当前判断、方向票和近 252 个交易日的方向切换次数。结果接近，说明这些小幅调整对判断影响较小；仍需继续观察实际表现。</p>
+              <button id="sensitivityButton" class="research-button" type="button">比较相近设置</button>
+              <div id="sensitivityResult" role="status" aria-live="polite">使用同一份已保存行情进行比较；结果用于理解参数影响，不按过去收益挑选设置。</div>
+            </div>
+            <div id="forwardPane" role="tabpanel" aria-labelledby="tabForward" hidden>
+              <p class="research-note">这里保存每个有效收盘后首次计算的默认模型结果，包括当时的状态、价格与记录时间。已保存结果不会随后来的行情修订而改写，也不补写更早的日期。</p>
+              <div class="research-actions"><button id="forwardButton" class="research-button" type="button">查看已保存记录</button><a class="inline-link" href="/api/research/observations" download="pair-compass-forward-observations.json">下载记录数据（JSON）↓</a></div>
+              <div id="forwardResult" role="status" aria-live="polite">只读取已保存的记录；还没有实际记录时会明确显示等待状态。</div>
+            </div>
+          </div>
+        </section>
+          </div>
+        </div>
+        <section class="footer-strip"><span>数据：使用公开行情，来源见下方</span><span>规则：收盘后确认，下一交易日起用于模拟；价格处理方式见数据来源页。</span><span id="healthText">正在检查数据来源、日期与完整性</span></section>
+        <footer class="site-footer">
+          <div class="footer-brand"><span class="brand-glyph small" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.4"></circle><path d="M12 2.8v4M12 17.2v4M2.8 12h4M17.2 12h4"></path><path class="brand-needle" d="m12 8.2 2.8 5.6-5.6-2.8z"></path></svg></span><span><strong>Pair Compass</strong><small>成长与防御相对强弱研究</small></span></div>
+          <nav aria-label="页脚导航">
+            <a href="/">首页</a><a href="/pair-trading">Pair trading</a><a href="/research-cases">研究案例</a><a href="/about">关于</a><a href="/methodology">方法说明</a><a href="/data-sources">数据来源</a><a href="/risk-disclosure">风险披露</a><a href="/privacy">隐私</a><a href="/terms">条款</a><a href="/contact">联系</a>
+          </nav>
+          <p>历史回测用于研究，不代表未来结果，也不构成投资建议。研究反馈：<a href="mailto:hello@tradeview.de5.net">hello@tradeview.de5.net</a></p>
+        </footer>
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+    <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle">
+      <div class="help-dialog-header"><div><div class="panel-kicker">阅读与使用指引</div><h2 id="helpTitle">使用说明</h2></div><button id="closeHelpButton" class="icon-button" type="button" aria-label="关闭使用说明" title="关闭">×</button></div>
+      <div class="help-dialog-body">
+        <p>Pair Compass 用真实收盘价格，比较 CGDV、VTV、SCHD 三个防御 ETF 与 QQQ 的相对表现。ETF 是可在交易所买卖的基金；“防御”只是本研究的对照分类，并不保证防跌。</p>
+        <h3>先看三件事</h3>
+        <p>先确认数据日期，再看当天方向票，最后看已确认状态。“成长占优”表示最近一次确认偏向 QQQ，“防御占优”表示偏向防御 ETF；相对占优可能发生在双方一起上涨或一起下跌时。</p>
+        <h3>当天投票与已确认状态有什么区别</h3>
+        <p>每组配对按比值变化投一张成长、防御或中性票。默认比较 30 个交易日，变化 ≤ −1.5% 记成长票，≥ +1.5% 记防御票，其余记中性。三票同向连续 2 个收盘日后才确认新方向；中性或分歧期间可能沿用上次状态。方向倾向分数反映当天成长票与防御票的差额，范围 −1 到 +1，不是上涨或下跌的概率。</p>
+        <h3>三种图表分别看什么</h3>
+        <p>“配对比值”把每组 ETF / QQQ 比值在图表首日设为 100，便于比较走势；“周期内变化”显示比值相对 30 或 35 个交易日前变了多少，是方向投票的依据；“各资产走势”把每个资产的价格起点设为 100，比较各自涨跌。移动鼠标或触摸图表可查看当天数据。</p>
+        <h3>绝对防守怎样工作</h3>
+        <p>它单独检查 QQQ 自身跌幅：收盘价比最近 15 个交易日最高收盘价低超过 8% 后，模型从下一交易日起把 QQQ 持仓比例设为 0%。回撤恢复到不超过 8%，并连续满足 3 个收盘日后才解除。解除后按相对状态设置模拟持仓：成长 100%、过渡 50%、防御 0%。它不是盘中止损，也不保证最大亏损为 8%。</p>
+        <h3>如何读历史模拟</h3>
+        <p>模拟资金从 100 开始；到 120 表示累计增长 20%。三条线分别按“相对状态 + 回撤防守”“仅按相对状态”和“持续持有 QQQ”计算。回测表下方可展开累计收益、年化收益、最大回撤与夏普比率的解释。模拟使用上一收盘确认的持仓比例计算下一段收盘到收盘收益，不等于按真实开盘价成交；未计手续费、滑点与税费。</p>
+        <h3>参数、刷新与提醒</h3>
+        <p>比较周期按交易日计算，连续确认也按有效收盘日计数。修改参数只影响当前页面的计算和提示；后台邮件及每日实录固定使用 30 日、±1.5% 门槛、连续 2 日确认。页面每 60 分钟检查已保存数据，盘中不生成新的收盘信号。允许浏览器提醒可在页面打开时接收提示；绑定邮箱后由后台在符合规则的状态变化时发送邮件。</p>
+        <h3>如何核对结果或处理异常</h3>
+        <p>研究验证台提供真实价格复算、相近参数对照和每日实录。历史变化记录可以按最新价格重新计算；每日实录保留当时首次保存的结果。数据不可用时会显示提示，请重试并检查日期、来源和数据是否完整，不会用演示价格填充。</p>
+        <p class="help-links"><a href="/methodology#reader-glossary">常用词解释</a><a href="/methodology">完整计算方法</a><a href="/data-sources">数据来源与价格处理</a><a href="/risk-disclosure">使用风险</a><a href="/privacy">隐私说明</a></p>
+        <p class="help-note">相对强弱描述的是资产之间的表现差异。每个状态都是规则计算的研究结果，请同时核对数据日期、当天投票、确认条件和模拟假设。</p>
+      </div>
+    </dialog>
+    <script src="/app.js"></script>
+  </body>
+</html>
+
+
+
+

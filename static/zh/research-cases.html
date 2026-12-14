@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="author" content="Pair Compass 研究项目" />
+    <meta name="description" content="Pair Compass research cases：用示例价格说明 relative strength、pair trading 投票、QQQ 回撤防守和 market comparison 如何复核。" />
+    <meta name="robots" content="noindex,follow" />
+    <link rel="canonical" href="https://tradeview.de5.net/research-cases" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Research Cases | Relative Strength &amp; Pair Trading Examples" />
+    <meta property="og:description" content="通过可复算的示例，理解 Pair Compass 的相对强弱、方向投票和 QQQ 回撤防守。" />
+    <meta property="og:url" content="https://tradeview.de5.net/research-cases" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <script id="public-page-schema" type="application/ld+json">
+      {"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://tradeview.de5.net/research-cases#article","headline":"Research Cases | Relative Strength & Pair Trading Examples","description":"通过可复算的示例，理解 Pair Compass 的相对强弱、方向投票和 QQQ 回撤防守。","url":"https://tradeview.de5.net/research-cases","inLanguage":["zh-CN","en"],"dateModified":"2026-11-05","isPartOf":{"@type":"WebSite","@id":"https://tradeview.de5.net/#website","name":"Pair Compass","url":"https://tradeview.de5.net/"},"breadcrumb":{"@id":"https://tradeview.de5.net/research-cases#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://tradeview.de5.net/research-cases#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Pair Compass 首页","item":"https://tradeview.de5.net/"},{"@type":"ListItem","position":2,"name":"研究案例","item":"https://tradeview.de5.net/research-cases"}]}]}
+    </script>
+    <title>Research Cases | Relative Strength &amp; Pair Trading Examples</title>
+    <link rel="stylesheet" href="/site.css" /><link rel="stylesheet" href="/site-i18n.css" /><script src="/site-i18n.js" defer></script>
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="brand" href="/"><span class="brand-mark">C</span><span>PAIR COMPASS</span></a>
+        <nav class="site-nav" aria-label="站点导航"><a href="/">首页</a><a href="/pair-trading">Pair trading</a><a href="/research-cases" aria-current="page">研究案例</a><a href="/about">关于</a><a href="/methodology">方法说明</a><a href="/data-sources">数据来源</a><a href="/risk-disclosure">风险披露</a><a href="/privacy">隐私</a><a href="/terms">条款</a><a href="/contact">联系</a><a id="languageSwitch" class="language-switch" href="/research-cases">English</a></nav>
+      </header>
+      <main class="article">
+        <div class="article-kicker">RESEARCH CASES · 可复算示例</div>
+        <h1>从四个价格复核一张方向票</h1>
+        <p class="article-lede">These research cases show how a relative strength signal is derived. 页面中的数字是教学示例；最新真实价格和收盘日期请以<a href="/">首页仪表盘</a>为准。</p>
+        <div class="article-layout">
+          <article class="article-body">
+            <h2>案例一：ETF 相对 QQQ 走弱</h2>
+            <p>假设比较周期两端的收盘价如下：</p>
+            <table><thead><tr><th>资产</th><th>起始价</th><th>结束价</th><th>单独涨跌</th></tr></thead><tbody><tr><td>QQQ</td><td>100</td><td>110</td><td>+10%</td></tr><tr><td>防御 ETF</td><td>100</td><td>105</td><td>+5%</td></tr></tbody></table>
+            <p>ETF / QQQ 的相对变化是 <code>(105 ÷ 110) − 1 = −4.55%</code>。两类资产都上涨，但 ETF 涨得更少，所以它相对 QQQ 走弱。在默认 ±1.5% 门槛下，这一组记为成长票。</p>
+            <blockquote>相对强弱描述两项资产之间的表现差异，不等于其中任何一项一定上涨。</blockquote>
+            <h2>案例二：ETF 相对 QQQ 走强</h2>
+            <p>如果 QQQ 从 100 变为 95，而 ETF 从 100 变为 100，ETF 的绝对涨跌为 0%，QQQ 下跌 5%。相对变化是 <code>1.00 ÷ 0.95 − 1 = +5.26%</code>，因此该配对记为防御票。它说明 relative strength 可能来自 QQQ 下跌，也可能来自 ETF 上涨。</p>
+            <h2>案例三：三票怎样形成已确认状态</h2>
+            <table><thead><tr><th>收盘日</th><th>CGDV / QQQ</th><th>VTV / QQQ</th><th>SCHD / QQQ</th><th>结果</th></tr></thead><tbody><tr><td>T</td><td>成长</td><td>成长</td><td>成长</td><td>第一天候选</td></tr><tr><td>T+1</td><td>成长</td><td>成长</td><td>成长</td><td>连续 2 日，确认成长占优</td></tr></tbody></table>
+            <p>如果第二天只有两张成长票，或方向改变，连续计数会重新开始。中性票和分歧期间可能沿用此前已确认的方向；因此不能只看当天票数倒推出完整状态历史。</p>
+            <h2>案例四：QQQ 回撤防守单独判断</h2>
+            <p>假设最近 15 个交易日最高收盘价为 110，QQQ 当日收盘为 100。回撤为 <code>100 ÷ 110 − 1 = −9.09%</code>，超过 8% 规则后，收盘确认绝对防守，模型从下一交易日起把 QQQ 模拟持仓比例设为 0%。恢复时需要回撤回到 8% 以内，并连续满足 3 个收盘日。</p>
+            <p>这个绝对防守层和相对状态分开记录：防御 ETF 可能相对 QQQ 走强，但 QQQ 仍然可能处在回撤防守状态。</p>
+            <h2>怎样核对当前真实案例</h2>
+            <ol><li>打开<a href="/">首页</a>，记录页面顶部的收盘数据日期、来源和当前参数。</li><li>在“最新配对结果”查看每组 ETF 价格、价格比值和周期内变化。</li><li>在<a href="/#researchLab">研究验证台</a>点击“按原始价格复算”，再下载 JSON 查看未四舍五入的输入。</li><li>需要理解规则时阅读<a href="/methodology#research-validation">方法说明中的验证台说明</a>，需要核对价格处理时阅读<a href="/data-sources">数据来源</a>。</li></ol>
+            <p class="last-updated">研究案例更新：2026-11-05 · 示例数字仅用于说明计算路径</p>
+          </article>
+          <aside class="article-aside">
+            <div class="aside-card"><strong>查看实时研究</strong><p>示例不会替代实时行情。当前收盘结果会按完整数据更新。</p><a href="/">打开实时仪表盘 →</a></div>
+            <div class="aside-card"><strong>继续阅读</strong><p><a href="/pair-trading">Pair trading 介绍</a><br /><a href="/methodology">完整计算方法</a><br /><a href="/data-sources">行情来源与处理</a></p></div>
+            <div class="aside-card"><strong>English summary</strong><p>Worked examples explain relative strength votes, confirmation days, and the separate QQQ drawdown guard.</p></div>
+          </aside>
+        </div>
+      </main>
+      <footer class="site-footer"><div class="site-footer-main"><p>© 2026 Pair Compass · 公开行情研究，历史结果不构成收益承诺。</p><p>联系邮箱：<a href="mailto:hello@tradeview.de5.net">hello@tradeview.de5.net</a></p></div><nav aria-label="页脚导航"><a href="/">首页</a><a href="/pair-trading">Pair trading</a><a href="/research-cases" aria-current="page">研究案例</a><a href="/about">关于</a><a href="/methodology">方法说明</a><a href="/data-sources">数据来源</a><a href="/risk-disclosure">风险披露</a><a href="/privacy">隐私</a><a href="/terms">条款</a><a href="/contact">联系</a></nav></footer>
+    </div>
+  </body>
+</html>
+
+

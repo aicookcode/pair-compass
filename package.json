@@ -1,0 +1,20 @@
+{
+  "name": "pair-compass",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A verifiable relative-strength research dashboard on Cloudflare Workers",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "node --check worker.js && node --check static/app.js",
+    "test:seo": "node tests/test_worker_seo.mjs",
+    "test:pair": "node tests/test_pair_ratio_views.mjs",
+    "test:research": "node tests/test_research_validation.mjs",
+    "test:capacity": "node tests/test_notification_capacity.mjs",
+    "test:email-abuse": "node tests/test_email_rate_limits.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,0 +1,16 @@
+# Copy this file to .dev.vars for local `wrangler dev` testing.
+# No market-data API key is required. Yahoo Chart and Nasdaq Historical are public JSON routes.
+MARKET_DATA_PROVIDERS=yahoo_chart,nasdaq_historical
+RESEND_API_KEY=
+BREVO_API_KEY=
+BREVO_FROM_EMAIL=Pair Compass <alerts@mail.tradeview.de5.net>
+RESEND_FROM_EMAIL=
+# Optional legacy/default sender for the Cloudflare Email binding.
+ALERT_FROM_EMAIL=
+# Maximum number of currently bound addresses; this is not a daily send quota.
+EMAIL_BINDING_CAPACITY=500
+# Receives the one-time notice when active bindings exceed 90% of capacity.
+CAPACITY_ALERT_EMAIL=hello@tradeview.de5.net
+# Keep room for unbinding: binding code requests are capped separately.
+EMAIL_VERIFICATION_BIND_24H_LIMIT=40
+EMAIL_VERIFICATION_TOTAL_24H_LIMIT=60

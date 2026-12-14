@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="author" content="Pair Compass 研究项目" />
+    <meta name="description" content="Pair Compass 是一个 pair trading、relative strength 与 market comparison 研究仪表盘，用真实收盘行情比较 ETF 与 QQQ，查看方向投票、回撤防守和历史模拟。" />
+    <meta name="robots" content="noindex,follow" />
+    <link rel="canonical" href="https://tradeview.de5.net/pair-trading" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Pair Trading & Relative Strength Market Comparison | Pair Compass" />
+    <meta property="og:description" content="用公开收盘行情做 pair trading、relative strength 和 market comparison 研究，核对规则、数据与历史模拟。" />
+    <meta property="og:url" content="https://tradeview.de5.net/pair-trading" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <script id="public-page-schema" type="application/ld+json">
+      {"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://tradeview.de5.net/pair-trading#webpage","name":"Pair Trading & Relative Strength Market Comparison | Pair Compass","description":"Pair Compass 是一个 pair trading、relative strength 与 market comparison 研究仪表盘。","url":"https://tradeview.de5.net/pair-trading","inLanguage":["zh-CN","en"],"isPartOf":{"@type":"WebSite","@id":"https://tradeview.de5.net/#website","name":"Pair Compass","url":"https://tradeview.de5.net/"},"breadcrumb":{"@id":"https://tradeview.de5.net/pair-trading#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://tradeview.de5.net/pair-trading#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Pair Compass 首页","item":"https://tradeview.de5.net/"},{"@type":"ListItem","position":2,"name":"Pair trading 研究介绍","item":"https://tradeview.de5.net/pair-trading"}]}]}
+    </script>
+    <title>Pair Trading &amp; Relative Strength Market Comparison | Pair Compass</title>
+    <link rel="stylesheet" href="/site.css" /><link rel="stylesheet" href="/site-i18n.css" /><script src="/site-i18n.js" defer></script>
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="brand" href="/"><span class="brand-mark">C</span><span>PAIR COMPASS</span></a>
+        <nav class="site-nav" aria-label="站点导航"><a href="/">首页</a><a href="/pair-trading" aria-current="page">Pair trading</a><a href="/research-cases">研究案例</a><a href="/about">关于</a><a href="/methodology">方法说明</a><a href="/data-sources">数据来源</a><a href="/risk-disclosure">风险披露</a><a href="/privacy">隐私</a><a href="/terms">条款</a><a href="/contact">联系</a><a id="languageSwitch" class="language-switch" href="/pair-trading">English</a></nav>
+      </header>
+      <main class="article">
+        <div class="article-kicker">PAIR TRADING · RELATIVE STRENGTH · MARKET COMPARISON</div>
+        <h1>用相对强弱看懂市场比较，而不是猜单日涨跌</h1>
+        <p class="article-lede">Pair Compass is a public market comparison and relative strength research dashboard. 它把 pair trading 常用的比值比较、方向投票、QQQ 回撤防守和历史模拟放在同一套可复核规则里。</p>
+        <div class="article-layout">
+          <article class="article-body">
+            <h2>Pair Compass 解决什么问题</h2>
+            <p>当两个资产同时上涨或下跌时，只看单个价格很难判断谁相对更强。Pair Compass 用 ETF / QQQ 的价格比值比较相对表现，帮助读者回答“防御 ETF 相对成长基准走强了吗”“这个判断是否连续确认”“QQQ 自身是否出现较大回撤”这三个问题。</p>
+            <p>工具使用 CGDV、VTV、SCHD 与 QQQ 的公开日线收盘数据。每一组配对都能从页面显示的日期、价格和规则重新计算，结果同时提供数据来源、回测区间与限制说明。</p>
+            <h2>核心指标与计算路径</h2>
+            <table><thead><tr><th>指标</th><th>它回答的问题</th><th>如何复核</th></tr></thead><tbody>
+              <tr><td>Relative strength ratio</td><td>防御 ETF 相对 QQQ 的表现是否改善</td><td>用 ETF 价格 ÷ QQQ 价格，比较所选交易日窗口两端</td></tr>
+              <tr><td>Direction vote</td><td>相对变化是否达到成长或防御门槛</td><td>默认 ±1.5%；幅度不足时记为中性</td></tr>
+              <tr><td>Confirmed state</td><td>方向是否连续到足以形成状态</td><td>三组配对同向，并连续满足默认 2 个收盘日</td></tr>
+              <tr><td>QQQ drawdown guard</td><td>QQQ 自身是否明显低于近期高点</td><td>近 15 个交易日最高收盘价回撤超过 8% 后触发</td></tr>
+              <tr><td>Backtest</td><td>规则应用到历史价格后的路径</td><td>比较相对状态、防守过滤和持续持有 QQQ 三条曲线</td></tr>
+            </tbody></table>
+            <h2>一个简单的 market comparison 示例</h2>
+            <p>假设 QQQ 从 100 变为 110，某 ETF 从 100 变为 105。ETF 的涨幅是 5%，QQQ 的涨幅是 10%，相对变化为 <code>1.05 ÷ 1.10 − 1 = −4.55%</code>。这代表该 ETF 相对 QQQ 走弱；在默认门槛下，它会投一张成长票。这个例子只解释计算，不代表当前行情或未来预测。</p>
+            <p>完整的真实价格、当前投票和确认结果会在<a href="/">首页仪表盘</a>中按收盘日期更新。想核对公式，可查看<a href="/research-cases">研究案例</a>和首页的<a href="/#researchLab">研究验证台</a>。</p>
+            <h2>适合哪些场景</h2>
+            <ul><li>比较成长基准与防御资产的相对表现，减少只看单日涨跌的误读。</li><li>学习 pair trading、relative strength 和 market comparison 的基本计算路径。</li><li>复核一个研究规则怎样从价格变成投票、状态与历史模拟。</li><li>在数据日期、来源和回测假设都清楚的前提下，做自己的研究记录。</li></ul>
+            <h2>使用前先看</h2>
+            <p><a href="/methodology">方法说明</a>解释公式、投票和收盘确认；<a href="/data-sources">数据来源</a>说明 Yahoo Finance 与备用来源的价格处理；<a href="/risk-disclosure">风险披露</a>说明回测、滑点与执行限制。Pair Compass 不连接券商，也不自动下单。</p>
+            <p class="last-updated">Pair trading 研究介绍更新：2026-11-05</p>
+          </article>
+          <aside class="article-aside">
+            <div class="aside-card"><strong>开始研究</strong><p>先看当前收盘日期和数据来源，再打开图表与验证台。</p><a href="/">打开 Pair Compass →</a></div>
+            <div class="aside-card"><strong>公开研究入口</strong><p><a href="/research-cases">研究案例</a><br /><a href="/methodology">计算方法</a><br /><a href="/data-sources">数据来源</a></p></div>
+            <div class="aside-card"><strong>English summary</strong><p>Pair Compass compares ETF and QQQ relative strength with transparent close-to-close rules, market data notes, and reproducible historical simulations.</p></div>
+          </aside>
+        </div>
+      </main>
+      <footer class="site-footer"><div class="site-footer-main"><p>© 2026 Pair Compass · 公开行情研究，历史结果不构成收益承诺。</p><p>联系邮箱：<a href="mailto:hello@tradeview.de5.net">hello@tradeview.de5.net</a></p></div><nav aria-label="页脚导航"><a href="/">首页</a><a href="/pair-trading" aria-current="page">Pair trading</a><a href="/research-cases">研究案例</a><a href="/about">关于</a><a href="/methodology">方法说明</a><a href="/data-sources">数据来源</a><a href="/risk-disclosure">风险披露</a><a href="/privacy">隐私</a><a href="/terms">条款</a><a href="/contact">联系</a></nav></footer>
+    </div>
+  </body>
+</html>
+
+
